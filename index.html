@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ideathon 2025</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- EDITED: Removed Lucide icon script. Icons are now inline SVGs. -->
+
+    <style>
+        /* Base styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Tailwind gray-50 */
+            color: #1e293b; /* Tailwind slate-800 */
+        }
+
+        /* Page transition styles */
+        .page {
+            display: none; /* Hide all pages by default */
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .page.active {
+            display: block; /* Show only the active page */
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Active nav link style */
+        .nav-link.active {
+            font-weight: 700;
+            color: #4f46e5; /* Tailwind indigo-600 */
+            border-bottom: 2px solid #4f46e5;
+        }
+        
+        /* Custom gradient text */
+        .gradient-text {
+            background: linear-gradient(to right, #4f46e5, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom overlay for modal */
+        #modal-backdrop, #loading-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 50;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Custom spinner for loading */
+        .spinner {
+            width: 56px;
+            height: 56px;
+            border: 6px solid #e5e7eb; /* gray-200 */
+            border-top-color: #4f46e5; /* indigo-600 */
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* --- NEW: Mobile Menu transition --- */
+        #mobile-menu {
+            overflow: hidden;
+            transition: max-height 0.3s ease-in-out, opacity 0.2s ease-in-out, box-shadow 0.3s ease;
+            max-height: 0;
+            opacity: 0;
+        }
+        #mobile-menu.open {
+            max-height: 300px; /* Height for 4 links */
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-slate-900">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white/95 shadow-sm sticky top-0 z-40 backdrop-blur-md">
+        <nav class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo/Title -->
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-2xl font-bold gradient-text">Ideathon 2025</span>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                    <a href="#" class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700" data-page="home">Home</a>
+                    <a href="#" class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700" data-page="rules">Rules</a>
+                    <a href="#" class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700" data-page="problems">Statements</a>
+                    <a href="#" class="nav-link inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-700" data-page="register">Register</a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="sm:hidden flex items-center">
+                    <button id="mobile-menu-button" type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500" aria-controls="mobile-menu" aria-expanded="false">
+                        <span class="sr-only">Open main menu</span>
+                        <!-- EDITED: Replaced <i data-lucide> with inline SVG -->
+                        <svg id="menu-icon-open" class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                        <svg id="menu-icon-close" class="hidden h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header> <!-- EDITED: This is the single, correct closing tag for the header -->
+
+    <!-- EDITED: Mobile Menu is now sticky *below* the header and overlays content -->
+    <div class="sm:hidden bg-white shadow-lg sticky top-16 z-30" id="mobile-menu">
+        <div class="pt-2 pb-3 space-y-1">
+            <a href="#" class="nav-link-mobile block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800" data-page="home">Home</a>
+            <a href="#" class="nav-link-mobile block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800" data-page="rules">Rules</a>
+            <a href="#" class="nav-link-mobile block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800" data-page="problems">Statements</a>
+            <a href="#" class="nav-link-mobile block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-800" data-page="register">Register</a>
+        </div>
+    </div>
+    <!-- EDITED: THE STRAY, BUGGY <HEADER> TAG THAT WAS HERE IS NOW REMOVED -->
+
+    <!-- Page Content Container -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        <!-- ================= PAGE: HOME ================= -->
+        <main id="page-home" class="page active">
+            <!-- Hero Section -->
+            <section class="text-center rounded-xl bg-white p-8 md:p-16 shadow-lg">
+                <h1 class="text-4xl md:text-6xl font-extrabold gradient-text">
+                    Where Your Ideas Take Flight
+                </h1>
+                <p class="mt-4 text-lg md:text-xl text-slate-600 max-w-2xl mx-auto">
+                    Welcome to Ideathon 2025, the premier event for innovators, creators, and problem-solvers. Join us to build, learn, and launch the future.
+                </p>
+                <button class="nav-link-button mt-8 px-8 py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-lg hover:bg-indigo-700 transition-transform hover:scale-105" data-page="register">
+                    Register Your Team Now
+                </button>
+            </section>
+            
+            <!-- About Section -->
+            <section class="mt-16 bg-white rounded-xl shadow-lg p-8 md:p-12">
+                <h2 class="text-3xl font-bold text-slate-800 mb-6">About the Event</h2>
+                <div class="space-y-4 text-slate-600 text-base md:text-lg">
+                    <p>
+                        The <strong>Ideathon 2025</strong> is a dynamic 48-hour competition where students from across the nation come together to tackle real-world challenges. This isn't just a contest; it's a launchpad for your ideas.
+                    </p>
+                    <p>
+                        You'll form a team, choose a problem, brainstorm a solution, and develop a compelling pitch. You'll have access to mentors, workshops, and networking opportunities to help refine your concept. Whether you're a coder, a designer, a business strategist, or just someone with a brilliant idea, your voice is welcome here.
+                    </p>
+                </div>
+                <!-- Features Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+                    <div class="text-center p-6 bg-gray-50 rounded-lg border border-gray-200">
+                        <!-- EDITED: Replaced <i data-lucide> with inline SVG -->
+                        <svg class="h-10 w-10 text-indigo-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m-4.682 2.72a.75.75 0 01-.058-.847 4.982 4.982 0 015.306 0 .75.75 0 01-.058.847M15 15.75a3 3 0 01-6 0m6 0a3 3 0 00-6 0m6 0a6.75 6.75 0 00-6 0M12 12.75a.75.75 0 01-.75-.75V6.75a.75.75 0 011.5 0v5.25a.75.75 0 01-.75.75zM12 12.75A2.25 2.25 0 0014.25 15v.08a2.25 2.25 0 01-4.5 0V15A2.25 2.25 0 0012 12.75zM12 6a2.25 2.25 0 00-2.25 2.25v.08a2.25 2.25 0 014.5 0V8.25A2.25 2.25 0 0012 6z" />
+                        </svg>
+                        <h3 class="text-xl font-semibold mt-4 mb-2 text-slate-800">Collaborate</h3>
+                        <p class="text-slate-500">Form teams with diverse skills. Max 2 members per team.</p>
+                    </div>
+                    <div class="text-center p-6 bg-gray-50 rounded-lg border border-gray-200">
+                        <!-- EDITED: Replaced <i data-lucide> with inline SVG -->
+                        <svg class="h-10 w-10 text-indigo-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-7.5 0m7.5 0a12.06 12.06 0 00-7.5 0m7.5 0v-3.375c0-.621-.504-1.125-1.125-1.125h-4.5c-.621 0-1.125.504-1.125 1.125v3.375m0 0a3 3 0 003 3h1.5a3 3 0 003-3m-3.75 0a3 3 0 01-3 0m3 0a3 3 0 013 0m-9.75 0h9.75c.621 0 1.125-.504 1.125-1.125v-9.75c0-.621-.504-1.125-1.125-1.125h-9.75c-.621 0-1.125.504-1.125 1.125v9.75c0 .621.504 1.125 1.125 1.125z" />
+                        </svg>
+                        <h3 class="text-xl font-semibold mt-4 mb-2 text-slate-800">Innovate</h3>
+                        <p class="text-slate-500">Choose from 20 challenging problem statements.</p>
+                    </div>
+                    <div class="text-center p-6 bg-gray-50 rounded-lg border border-gray-200">
+                        <!-- EDITED: Replaced <i data-lucide> with inline SVG -->
+                        <svg class="h-10 w-10 text-indigo-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-4.5A3 3 0 0012 9.75h0A3 3 0 007.5 13.5v4.5m9 0a3 3 0 00-3-3h-3a3 3 0 00-3 3m15-3.375a3 3 0 01-3 3M4.5 18.75a3 3 0 01-3-3m10.5-11.25h.008v.008h-.008V7.5zM12 4.5a3 3 0 00-3 3v.008h6V7.5a3 3 0 00-3-3z" />
+                        </svg>
+                        <h3 class="text-xl font-semibold mt-4 mb-2 text-slate-800">Succeed</h3>
+                        <p class="text-slate-500">Pitch your idea to expert judges and win amazing prizes.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ================= PAGE: RULES ================= -->
+        <main id="page-rules" class="page">
+            <section class="bg-white rounded-xl shadow-lg p-8 md:p-12">
+                <h1 class="text-4xl font-extrabold text-slate-800 mb-8">Rules & Guidelines</h1>
+                <div class="prose prose-lg max-w-none text-slate-600">
+                    <p>To ensure a fair and exciting event for everyone, please adhere to the following rules:</p>
+                    <ul class="list-disc space-y-3">
+                        <li><strong>Team Size:</strong> Each team can have a minimum of 1 and a maximum of 2 members.</li>
+                        <li><strong>Eligibility:</strong> All participants must be currently enrolled as students in any college or university.</li>
+                        <li><strong>Originality:</strong> All ideas and submissions must be the original work of the team. Plagiarism will lead to immediate disqualification.</li>
+                        <li><strong>Problem Statement:</strong> Teams must select one of the 20 provided problem statements as the foundation for their idea.</li>
+                        <li><strong>Abstract:</strong> A clear and concise abstract (max 500 words) describing your proposed solution must be submitted via the registration form.</li>
+                        <li><strong>Code of Conduct:</strong> All participants must treat each other with respect. Harassment or disruptive behavior will not be tolerated.</li>
+                        <li><strong>Submission:</strong> Final pitches (details to be announced) must be submitted before the deadline. Late submissions will not be accepted.</li>
+                        <li><strong>Judging:</strong> The decision of the judging panel is final and binding. Criteria will include innovation, feasibility, impact, and presentation quality.</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+        
+        <!-- ================= PAGE: PROBLEM STATEMENTS ================= -->
+        <main id="page-problems" class="page">
+            <section>
+                <h1 class="text-4xl font-extrabold text-slate-800 mb-3">Problem Statements</h1>
+                <p class="text-lg text-slate-600 mb-8">Choose <strong>one</strong> of these challenges to focus your innovation.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Sample Problem Statements -->
+                    <!-- Repeat this card structure for all 20 statements -->
+                    <!-- EDITED: Added hover transitions for a "perfect" look -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col transition-all hover:shadow-xl hover:-translate-y-1">
+                        <span class="block text-sm font-semibold text-indigo-600">PS-01: HealthTech</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-2 mb-2">AI-Powered Personal Wellness</h3>
+                        <p class="text-slate-600 flex-grow">Design an AI-powered mobile app that acts as a personal wellness assistant, tracking mental and physical health metrics to provide actionable advice.</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col transition-all hover:shadow-xl hover:-translate-y-1">
+                        <span class="block text-sm font-semibold text-indigo-600">PS-02: FinTech</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-2 mb-2">Transparent Charitable Donations</h3>
+                        <p class="text-slate-600 flex-grow">Create a blockchain-based solution to provide full transparency for charitable donations, allowing donors to track their contribution from donation to impact.</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col transition-all hover:shadow-xl hover:-translate-y-1">
+                        <span class="block text-sm font-semibold text-indigo-600">PS-03: EdTech</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-2 mb-2">Gamified Learning for Rural Students</h3>
+                        <p class="text-slate-600 flex-grow">Develop an offline-first, gamified learning platform for mobile devices to improve literacy and numeracy for students in rural areas with limited internet.</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col transition-all hover:shadow-xl hover:-translate-y-1">
+                        <span class="block text-sm font-semibold text-indigo-600">PS-04: Sustainability</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-2 mb-2">Smart Waste Management</h3>
+                        <p class="text-slate-600 flex-grow">Propose a system using IoT sensors and data analytics to optimize waste collection routes and management in urban environments.</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col transition-all hover:shadow-xl hover:-translate-y-1">
+                        <span class="block text-sm font-semibold text-indigo-600">PS-05: Agriculture</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-2 mb-2">IoT Crop Monitoring</h3>
+                        <p class="text-slate-600 flex-grow">Design a low-cost IoT device and platform to help small-scale farmers monitor soil moisture, nutrients, and crop health.</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col transition-all hover:shadow-xl hover:-translate-y-1">
+                        <span class="block text-sm font-semibold text-indigo-600">PS-06: Accessibility</span>
+                        <h3 class="text-xl font-bold text-slate-800 mt-2 mb-2">Assistive Tech for Visually Impaired</h3>
+                        <p class="text-slate-600 flex-grow">Create a tool that uses computer vision and haptic feedback to help visually impaired individuals navigate indoor spaces.</p>
+                    </div>
+                    <!-- Add your other 14 problem statements here -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col border-2 border-dashed border-gray-300 transition-all hover:shadow-xl hover:-translate-y-1">
+                        <span class="block text-sm font-semibold text-gray-500">PS-07</span>
+                        <h3 class="text-xl font-bold text-slate-400 mt-2 mb-2">Problem Statement 7</h3>
+                        <p class="text-slate-400 flex-grow">Your description here...</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col border-2 border-dashed border-gray-300 transition-all hover:shadow-xl hover:-translate-y-1">
+                        <span class="block text-sm font-semibold text-gray-500">PS-08</span>
+                        <h3 class="text-xl font-bold text-slate-400 mt-2 mb-2">Problem Statement 8</h3>
+                        <p class="text-slate-400 flex-grow">Your description here...</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col border-2 border-dashed border-gray-300 transition-all hover:shadow-xl hover:-translate-y-1">
+                        <span class="block text-sm font-semibold text-gray-500">PS-09</span>
+                        <h3 class="text-xl font-bold text-slate-400 mt-2 mb-2">Problem Statement 9</h3>
+                        <p class="text-slate-400 flex-grow">Your description here...</p>
+                    </div>
+                    <!-- ...and so on up to 20 -->
+                </div>
+            </section>
+        </main>
+        
+        <!-- ================= PAGE: REGISTRATION ================= -->
+        <main id="page-register" class="page">
+            <section class="max-w-3xl mx-auto bg-white rounded-xl shadow-lg p-8 md:p-12">
+                <h1 class="text-4xl font-extrabold text-slate-800 mb-3">Register Your Team</h1>
+                <p class="text-lg text-slate-600 mb-8">Fill out the form below to secure your spot. One submission per team.</p>
+                
+                <form id="registration-form" class="space-y-6">
+                    <!-- Team Details -->
+                    <div>
+                        <h2 class="text-xl font-semibold text-slate-700 border-b border-gray-200 pb-2 mb-4">Team Details</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="member1" class="block text-sm font-medium text-gray-700">Team Lead (Member 1) <span class="text-red-500">*</span></label>
+                                <input type="text" name="member1" id="member1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+                            </div>
+                            <div>
+                                <label for="member2" class="block text-sm font-medium text-gray-700">Member 2 (Optional)</label>
+                                <input type="text" name="member2" id="member2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Info -->
+                    <div>
+                        <h2 class="text-xl font-semibold text-slate-700 border-b border-gray-200 pb-2 mb-4">Contact & College</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="phone" class="block text-sm font-medium text-gray-700">Phone Number <span class="text-red-500">*</span></label>
+                                <input type="tel" name="phone" id="phone" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" pattern="[0-9]{10}" placeholder="10-digit number" required>
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-700">Team Email <span class="text-red-500">*</span></label>
+                                <input type="email" name="email" id="email" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="team@example.com" required>
+                            </div>
+                            <div>
+                                <label for="college" class="block text-sm font-medium text-gray-700">College Name <span class="text-red-500">*</span></label>
+                                <input type="text" name="college" id="college" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+                            </div>
+                            <div>
+                                <label for="department" class="block text-sm font-medium text-gray-700">Department <span class="text-red-500">*</span></label>
+                                <input type="text" name="department" id="department" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="e.g., Computer Science" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Idea Submission -->
+                    <div>
+                        <h2 class="text-xl font-semibold text-slate-700 border-b border-gray-200 pb-2 mb-4">Your Idea</h2>
+                        <div>
+                            <label for="problem-statement" class="block text-sm font-medium text-gray-700">Problem Statement <span class="text-red-500">*</span></label>
+                            <select id="problem-statement" name="problem_statement" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+                                <option value="" disabled selected>Select your challenge</option>
+                                <option value="PS-01: HealthTech">PS-01: HealthTech - AI-Powered Personal Wellness</option>
+                                <option value="PS-02: FinTech">PS-02: FinTech - Transparent Charitable Donations</option>
+                                <option value="PS-03: EdTech">PS-03: EdTech - Gamified Learning for Rural Students</option>
+                                <option value="PS-04: Sustainability">PS-04: Sustainability - Smart Waste Management</option>
+                                <option value="PS-05: Agriculture">PS-05: Agriculture - IoT Crop Monitoring</option>
+                                <option value="PS-06: Accessibility">PS-06: Accessibility - Assistive Tech for Visually Impaired</option>
+                                <option value="PS-07: Problem Statement 7">PS-07: Problem Statement 7</option>
+                                <option value="PS-08: Problem Statement 8">PS-08: Problem Statement 8</option>
+                                <option value="PS-09: Problem Statement 9">PS-09: Problem Statement 9</option>
+                                <option value="PS-10: Problem Statement 10">PS-10: Problem Statement 10</option>
+                                <option value="PS-11: Problem Statement 11">PS-11: Problem Statement 11</option>
+                                <option value="PS-12: Problem Statement 12">PS-12: Problem Statement 12</option>
+                                <option value="PS-13: Problem Statement 13">PS-13: Problem Statement 13</option>
+                                <option value="PS-14: Problem Statement 14">PS-14: Problem Statement 14</option>
+                                <option value="PS-15: Problem Statement 15">PS-15: Problem Statement 15</option>
+                                <option value="PS-16: Problem Statement 16">PS-16: Problem Statement 16</option>
+                                <option value="PS-17: Problem Statement 17">PS-17: Problem Statement 17</option>
+                                <option value="PS-18: Problem Statement 18">PS-18: Problem Statement 18</option>
+                                <option value="PS-19: Problem Statement 19">PS-19: Problem Statement 19</option>
+                                <option value="PS-20: Problem Statement 20">PS-20: Problem Statement 20</option>
+                            </select>
+                        </div>
+                        <div class="mt-6">
+                            <label for="abstract" class="block text-sm font-medium text-gray-700">Abstract <span class="text-red-500">*</span></label>
+                            <p class="text-xs text-gray-500 mb-1">Describe your proposed solution. (Max 500 words)</p>
+                            <textarea id="abstract" name="abstract" rows="8" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" placeholder="Start typing your abstract here..." required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-4">
+                        <button type="submit" id="submit-button" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-lg text-base font-bold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                            Register My Team
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-gray-500">
+            &copy; 2025 Ideathon. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Loading Modal -->
+    <div id="loading-backdrop" class="flex">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="modal-backdrop" class="flex">
+        <div id="success-modal" class="bg-white p-8 rounded-lg shadow-2xl max-w-sm w-full text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                <!-- EDITED: Replaced <i data-lucide> with inline SVG -->
+                <svg class="h-6 w-6 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800 mt-4">Registration Successful!</h3>
+            <p class="text-slate-600 mt-2">Your team is registered. We'll see you at the event!</p>
+            <button id="close-modal-button" class="mt-6 w-full py-2 px-4 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700">
+                Got it!
+            </button>
+        </div>
+        <div id="error-modal" class="bg-white p-8 rounded-lg shadow-2xl max-w-sm w-full text-center" style="display: none;">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                <!-- EDITED: Replaced <i data-lucide> with inline SVG -->
+                <svg class="h-6 w-6 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800 mt-4">Submission Failed</h3>
+            <p class="text-slate-600 mt-2" id="error-message">Something went wrong. Please try again.</p>
+            <button id="close-error-modal-button" class="mt-6 w-full py-2 px-4 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700">
+                Try Again
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        // EDITED: Removed Lucide script call.
+        
+        // --- Page Navigation Logic ---
+        const pages = document.querySelectorAll('.page');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const mobileNavLinks = document.querySelectorAll('.nav-link-mobile');
+        const navButtons = document.querySelectorAll('.nav-link-button');
+        
+        // EDITED: Added constants for menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const iconOpen = document.getElementById('menu-icon-open');
+        const iconClose = document.getElementById('menu-icon-close');
+
+        function showPage(pageId) {
+            // Hide all pages
+            pages.forEach(page => page.classList.remove('active'));
+            
+            // Show the target page
+            const targetPage = document.getElementById(`page-${pageId}`);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            // Update desktop nav links
+            navLinks.forEach(link => {
+                link.classList.toggle('active', link.dataset.page === pageId);
+            });
+            
+            // Update mobile nav links
+            mobileNavLinks.forEach(link => {
+                link.classList.toggle('active', link.dataset.page === pageId); // This class might not be used, but good for consistency
+                link.classList.toggle('border-indigo-500', link.dataset.page === pageId);
+                link.classList.toggle('text-indigo-700', link.dataset.page === pageId);
+                link.classList.toggle('bg-indigo-50', link.dataset.page === pageId);
+                link.classList.toggle('border-transparent', link.dataset.page !== pageId);
+                link.classList.toggle('text-gray-600', link.dataset.page !== pageId);
+            });
+            
+            // EDITED: Close mobile menu and reset icon
+            mobileMenu.classList.remove('open');
+            iconOpen.classList.remove('hidden');
+            iconClose.classList.add('hidden');
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Add click listeners to all nav links
+        [...navLinks, ...mobileNavLinks, ...navButtons].forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage(link.dataset.page);
+            });
+        });
+
+        // --- Mobile Menu Toggle ---
+        // EDITED: Updated toggle logic for SVGs
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('open');
+            iconOpen.classList.toggle('hidden');
+            iconClose.classList.toggle('hidden');
+        });
+
+        // Set initial page
+        showPage('home');
+
+const form = document.getElementById("registration-form");
+const submitButton = document.getElementById("submit-button");
+const loadingModal = document.getElementById("loading-backdrop");
+const successModal = document.getElementById("success-modal");
+const errorModal = document.getElementById("error-modal");
+const modalBackdrop = document.getElementById("modal-backdrop");
+const closeSuccessButton = document.getElementById("close-modal-button");
+const closeErrorButton = document.getElementById("close-error-modal-button");
+const errorMessage = document.getElementById("error-message");
+
+// Replace this with your deployed Apps Script URL after Step 2
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8yNkhQlHkJkajcI5PuCMMIfnS8REEfXT8IjLGA5rXORa1La_hoNE0dIbfgWtOyO84/exec";
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  submitButton.disabled = true;
+  submitButton.textContent = "Submitting...";
+  loadingModal.style.display = "flex";
+
+  const formData = new FormData(form);
+
+  fetch(SCRIPT_URL, { method: "POST", body: formData })
+    .then((res) => res.json())
+    .then((data) => {
+      loadingModal.style.display = "none";
+      if (data.result === "success") {
+        showSuccess();
+        form.reset();
+      } else {
+        showError(data.message || "Something went wrong. Try again.");
+      }
+      submitButton.disabled = false;
+      submitButton.textContent = "Register My Team";
+    })
+    .catch((err) => {
+      loadingModal.style.display = "none";
+      showError("Network error. Please check your connection.");
+      console.error("Fetch Error:", err);
+      submitButton.disabled = false;
+      submitButton.textContent = "Register My Team";
+    });
+});
+
+function showSuccess() {
+  successModal.style.display = "block";
+  errorModal.style.display = "none";
+  modalBackdrop.style.display = "flex";
+}
+
+function showError(message) {
+  errorMessage.textContent = message;
+  successModal.style.display = "none";
+  errorModal.style.display = "block";
+  modalBackdrop.style.display = "flex";
+}
+
+function closeModal() {
+  modalBackdrop.style.display = "none";
+}
+
+closeSuccessButton.addEventListener("click", closeModal);
+closeErrorButton.addEventListener("click", closeModal);
+
+    </script>
+</body>
+</html>
+
